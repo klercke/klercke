@@ -54,6 +54,7 @@ github:
 
 #### Past work
 
+- {{ REPO:klercke/advent-of-code }}
 - {{ REPO:klercke/WiCyS-RIT-CTF-2023 }}
 
 <sub>The registry entry and project descriptions above are regenerated daily by a GitHub Action. Last run: {{ UPDATED }}.</sub>
