@@ -9,17 +9,17 @@ github:
   member_for: 12 years
   public_repos: 11
   stars_earned: 4
-  current_streak: 10 day(s)
+  current_streak: 11 day(s)
   last_year:
-    contributions: 730
-    commits: 531
+    contributions: 741
+    commits: 542
     pull_requests: 65
     issues: 63
     reviews: 4
     repos_contributed_to: 2
   all_time:
-    contributions: 1458
-    commits: 914
+    contributions: 1469
+    commits: 925
     pull_requests: 81
     issues: 91
     reviews: 4
@@ -54,6 +54,7 @@ github:
 
 #### Past work
 
+- [advent-of-code](https://github.com/klercke/advent-of-code): My Advent of Code solutions (or attempts!)
 - [WiCyS-RIT-CTF-2023](https://github.com/klercke/WiCyS-RIT-CTF-2023): Two-part CTF challenge I wrote for WiCyS RIT CTF 2023, including an ICMP C2 server written in Rust
 
-<sub>The registry entry and project descriptions above are regenerated daily by a GitHub Action. Last run: 2026-11-30.</sub>
+<sub>The registry entry and project descriptions above are regenerated daily by a GitHub Action. Last run: 2026-12-01.</sub>
