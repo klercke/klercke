@@ -10,13 +10,14 @@ github:
   public_repos: {{ REPOSITORIES }}
   stars_earned: {{ STARS }}
   current_streak: {{ STREAK }} day(s)
-  last_year:
+  past_year_rolling:
     contributions: {{ LY_CONTRIBUTIONS }}
     commits: {{ LY_COMMITS }}
     pull_requests: {{ LY_PULL_REQUESTS }}
     issues: {{ LY_ISSUES }}
     reviews: {{ LY_REVIEWS }}
     repos_contributed_to: {{ LY_CONTRIBUTED_TO }}
+    longest_streak: {{ LY_LONGEST_STREAK }} days
   all_time:
     contributions: {{ AT_CONTRIBUTIONS }}
     commits: {{ AT_COMMITS }}
@@ -24,6 +25,7 @@ github:
     issues: {{ AT_ISSUES }}
     reviews: {{ AT_REVIEWS }}
     repos_contributed_to: {{ AT_CONTRIBUTED_TO }}
+    longest_streak: {{ AT_LONGEST_STREAK }} days
 ```
 
 [![pgp](https://img.shields.io/badge/pgp-0x6D08129B14785597-3c3836?style=flat&labelColor=282828)](https://github.com/klercke.gpg)

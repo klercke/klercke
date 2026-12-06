@@ -32,7 +32,10 @@ WINDOW_QUERY = f"""
 query($login: String!, $from: DateTime!, $to: DateTime!) {{
   user(login: $login) {{
     contributionsCollection(from: $from, to: $to) {{
-      contributionCalendar {{ totalContributions }}
+      contributionCalendar {{
+        totalContributions
+        weeks {{ contributionDays {{ date contributionCount }} }}
+      }}
       totalCommitContributions
       totalIssueContributions
       totalPullRequestContributions
@@ -69,7 +72,7 @@ def gql(query, variables):
 
 
 def window(start, end):
-    """Totals and the set of other people's repos contributed to between start and end."""
+    """Totals, other people's repos contributed to, and daily counts between start and end."""
     cc = gql(WINDOW_QUERY, {"login": USER, "from": start.isoformat(), "to": end.isoformat()})
     cc = cc["contributionsCollection"]
     repos = {
@@ -84,7 +87,12 @@ def window(start, end):
         "ISSUES": cc["totalIssueContributions"],
         "PULL_REQUESTS": cc["totalPullRequestContributions"],
         "REVIEWS": cc["totalPullRequestReviewContributions"],
-    }, repos
+    }, repos, calendar_days(cc["contributionCalendar"]["weeks"])
+
+
+def calendar_days(weeks):
+    """Map each date in a contribution calendar to its contribution count."""
+    return {d["date"]: d["contributionCount"] for w in weeks for d in w["contributionDays"]}
 
 
 def all_time(created, now):
@@ -92,16 +100,17 @@ def all_time(created, now):
 
     Windows are whole UTC days that don't overlap, so no day is counted twice.
     """
-    totals, repos = {}, set()
+    totals, repos, days = {}, set(), {}
     start = datetime.datetime.combine(created.date(), datetime.time.min, UTC)
     while start <= now:
         end = min(start + datetime.timedelta(days=365, seconds=-1), now)
-        counts, window_repos = window(start, end)
+        counts, window_repos, window_days = window(start, end)
         for key, value in counts.items():
             totals[key] = totals.get(key, 0) + value
         repos |= window_repos
+        days.update(window_days)
         start = end + datetime.timedelta(seconds=1)
-    return totals, repos
+    return totals, repos, days
 
 
 def streak(weeks):
@@ -116,13 +125,30 @@ def streak(weeks):
     return count
 
 
+def longest_streak(days):
+    """Longest run of consecutive days with at least one contribution."""
+    longest = current = 0
+    previous = None
+    for date in sorted(days):
+        day = datetime.date.fromisoformat(date)
+        if days[date] == 0:
+            current = 0
+        elif previous is not None and day - previous == datetime.timedelta(days=1) and current:
+            current += 1
+        else:
+            current = 1
+        longest = max(longest, current)
+        previous = day
+    return longest
+
+
 def stats():
     now = datetime.datetime.now(UTC)
     user = gql(PROFILE_QUERY, {"login": USER})
     created = datetime.datetime.fromisoformat(user["createdAt"].replace("Z", "+00:00"))
 
-    last_year, last_year_repos = window(now - datetime.timedelta(days=365), now)
-    lifetime, lifetime_repos = all_time(created, now)
+    last_year, last_year_repos, last_year_days = window(now - datetime.timedelta(days=365), now)
+    lifetime, lifetime_repos, lifetime_days = all_time(created, now)
 
     values = {
         "ACCOUNT_AGE": (now - created).days // 365,
@@ -132,6 +158,8 @@ def stats():
         "UPDATED": now.date().isoformat(),
         "LY_CONTRIBUTED_TO": len(last_year_repos),
         "AT_CONTRIBUTED_TO": len(lifetime_repos),
+        "LY_LONGEST_STREAK": longest_streak(last_year_days),
+        "AT_LONGEST_STREAK": longest_streak(lifetime_days),
     }
     values.update({f"LY_{k}": v for k, v in last_year.items()})
     values.update({f"AT_{k}": v for k, v in lifetime.items()})
